@@ -1,0 +1,10 @@
+tp025-1.bin pipibibs_family.tp025-1.ips CRC(b2ea8659)
+tp025-2.bin pipibibs_family.tp025-2.ips CRC(dc53b939)
+
+[en_US]
+Family Friendly (Skip Intermissions)
+Skips all girl intermission screens (world intros, between stages, between worlds, and ending) keeping a short Stage Clear jingle.
+
+[it_IT]
+Family Friendly (Salta Intermezzi)
+Salta tutte le schermate con le ragazze (intro mondi, tra livelli, tra mondi e finale) mantenendo un breve jingle di fine livello.

@@ -1,0 +1,48 @@
+name: Release Patch Zip
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version and check tag
+        id: version
+        run: |
+          VER=$(tr -d '[:space:]' < VERSION)
+          TAG="v${VER}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          if git rev-parse "${TAG}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag ${TAG} already exists; skipping release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release archive
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          ZIP_NAME="pipibibs-family-friendly-hack-${{ steps.version.outputs.tag }}.zip"
+          zip -r "${ZIP_NAME}" ips/pipibibs INSTALL.md
+          unzip -l "${ZIP_NAME}"
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" "${{ env.zip_name }}" \
+            --title "Pipi & Bibis / Whoopee!! — Family Friendly Patch (${{ steps.version.outputs.tag }})" \
+            --notes-file INSTALL.md
